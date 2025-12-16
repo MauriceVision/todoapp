@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo Application with Redux</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/redux/4.2.1/redux.min.js"></script>
+  
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      padding: 30px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 28px;
+    }
+
+    /* Add Task Section */
+    .add-task-section {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .add-task-section input {
+      flex: 1;
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    .add-task-section input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .add-task-section button {
+      padding: 12px 25px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    .add-task-section button:hover {
+      background: #5568d3;
+    }
+
+    /* Filter Section */
+    .filter-section {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border: 2px solid #e0e0e0;
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .filter-btn.active {
+      background: #667eea;
+      color: white;
+      border-color: #667eea;
+    }
+
+    .filter-btn:hover {
+      border-color: #667eea;
+    }
+
+    /* Tasks List */
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #999;
+      padding: 40px 20px;
+      font-size: 14px;
+    }
+
+    /* Task Item */
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+      transition: all 0.3s;
+    }
+
+    .task-item.completed {
+      background: #e8f5e9;
+      border-left-color: #4caf50;
+    }
+
+    .task-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .task-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-description {
+      font-size: 14px;
+      color: #333;
+      word-break: break-word;
+    }
+
+    .task-item.completed .task-description {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .task-edit-input {
+      padding: 8px 10px;
+      border: 1px solid #667eea;
+      border-radius: 4px;
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .edit-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .edit-btn, .cancel-btn, .save-btn {
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .edit-btn {
+      background: #667eea;
+      color: white;
+    }
+
+    .edit-btn:hover {
+      background: #5568d3;
+    }
+
+    .delete-btn {
+      background: #ff5252;
+      color: white;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .delete-btn:hover {
+      background: #ff1744;
+    }
+
+    .save-btn {
+      background: #4caf50;
+      color: white;
+    }
+
+    .save-btn:hover {
+      background: #45a049;
+    }
+
+    .cancel-btn {
+      background: #999;
+      color: white;
+    }
+
+    .cancel-btn:hover {
+      background: #777;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stats {
+      text-align: center;
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+      font-size: 13px;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h1>📝 Todo App</h1>
+    
+    <!-- Add Task Component -->
+    <div id="addTaskComponent"></div>
+
+    <!-- Filter Component -->
+    <div id="filterComponent"></div>
+
+    <!-- List Tasks Component -->
+    <div id="listTaskComponent"></div>
+
+    <!-- Stats -->
+    <div id="statsComponent"></div>
+    
+  </div>
+
+  <script>
+    // ============ REDUX SETUP ============
+
+    // Action Types
+    const ADD_TASK = 'ADD_TASK';
+    const DELETE_TASK = 'DELETE_TASK';
+    const TOGGLE_TASK = 'TOGGLE_TASK';
+    const EDIT_TASK = 'EDIT_TASK';
+    const SET_FILTER = 'SET_FILTER';
+
+    // Action Creators
+    const addTask = (description) => ({
+      type: ADD_TASK,
+      payload: { description }
+    });
+
+    const deleteTask = (id) => ({
+      type: DELETE_TASK,
+      payload: { id }
+    });
+
+    const toggleTask = (id) => ({
+      type: TOGGLE_TASK,
+      payload: { id }
+    });
+
+    const editTask = (id, description) => ({
+      type: EDIT_TASK,
+      payload: { id, description }
+    });
+
+    const setFilter = (filter) => ({
+      type: SET_FILTER,
+      payload: { filter }
+    });
+
+    // Initial State
+    const initialState = {
+      tasks: [
+        { id: 1, description: 'Learn Redux', isDone: false },
+        { id: 2, description: 'Build Todo App', isDone: true },
+      ],
+      filter: 'all', // 'all', 'done', 'notDone'
+      nextId: 3
+    };
+
+    // Reducer
+    const todoReducer = (state = initialState, action) => {
+      switch (action.type) {
+        case ADD_TASK:
+          return {
+            ...state,
+            tasks: [
+              ...state.tasks,
+              {
+                id: state.nextId,
+                description: action.payload.description,
+                isDone: false
+              }
+            ],
+            nextId: state.nextId + 1
+          };
+
+        case DELETE_TASK:
+          return {
+            ...state,
+            tasks: state.tasks.filter(task => task.id !== action.payload.id)
+          };
+
+        case TOGGLE_TASK:
+          return {
+            ...state,
+            tasks: state.tasks.map(task =>
+              task.id === action.payload.id
+                ? { ...task, isDone: !task.isDone }
+                : task
+            )
+          };
+
+        case EDIT_TASK:
+          return {
+            ...state,
+            tasks: state.tasks.map(task =>
+              task.id === action.payload.id
+                ? { ...task, description: action.payload.description }
+                : task
+            )
+          };
+
+        case SET_FILTER:
+          return {
+            ...state,
+            filter: action.payload.filter
+          };
+
+        default:
+          return state;
+      }
+    };
+
+    // Create Redux Store
+    const store = Redux.createStore(todoReducer);
+
+    // ============ COMPONENTS ============
+
+    // Component 1: AddTask
+    const AddTaskComponent = () => {
+      const inputId = 'taskInput';
+      let html = `
+        <div class="add-task-section">
+          <input 
+            type="text" 
+            id="${inputId}" 
+            placeholder="Enter a new task..."
+            onkeypress="if(event.key === 'Enter') handleAddTask()"
+          />
+          <button onclick="handleAddTask()">Add Task</button>
+        </div>
+      `;
+      return html;
+    };
+
+    // Component 2: Filter
+    const FilterComponent = (currentFilter) => {
+      const filters = ['all', 'done', 'notDone'];
+      const labels = { all: 'All', done: 'Completed', notDone: 'Pending' };
+      
+      let html = '<div class="filter-section">';
+      filters.forEach(filter => {
+        const isActive = currentFilter === filter ? 'active' : '';
+        html += `<button class="filter-btn ${isActive}" onclick="handleFilterChange('${filter}')">${labels[filter]}</button>`;
+      });
+      html += '</div>';
+      return html;
+    };
+
+    // Component 3: Task Item
+    const TaskComponent = (task) => {
+      const checkboxState = task.isDone ? 'checked' : '';
+      return `
+        <div class="task-item ${task.isDone ? 'completed' : ''}">
+          <input 
+            type="checkbox" 
+            ${checkboxState}
+            onchange="handleToggleTask(${task.id})"
+          />
+          <div class="task-content" id="task-content-${task.id}">
+            <div class="task-description">${escapeHtml(task.description)}</div>
+          </div>
+          <div class="task-actions">
+            <button class="edit-btn" onclick="handleEditTask(${task.id})">Edit</button>
+            <button class="delete-btn" onclick="handleDeleteTask(${task.id})">Delete</button>
+          </div>
+        </div>
+      `;
+    };
+
+    // Component 4: ListTasks
+    const ListTasksComponent = (tasks) => {
+      if (tasks.length === 0) {
+        return '<div class="empty-message">📭 No tasks found</div>';
+      }
+
+      let html = '<div class="tasks-list">';
+      tasks.forEach(task => {
+        html += TaskComponent(task);
+      });
+      html += '</div>';
+      return html;
+    };
+
+    // Stats Component
+    const StatsComponent = (tasks) => {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.isDone).length;
+      const pending = total - completed;
+      return `
+        <div class="stats">
+          Total: ${total} | Completed: ${completed} | Pending: ${pending}
+        </div>
+      `;
+    };
+
+    // ============ EVENT HANDLERS ============
+
+    function handleAddTask() {
+      const input = document.getElementById('taskInput');
+      const description = input.value.trim();
+
+      if (description === '') {
+        alert('Please enter a task description!');
+        return;
+      }
+
+      store.dispatch(addTask(description));
+      input.value = '';
+      render();
+    }
+
+    function handleDeleteTask(id) {
+      if (confirm('Are you sure you want to delete this task?')) {
+        store.dispatch(deleteTask(id));
+        render();
+      }
+    }
+
+    function handleToggleTask(id) {
+      store.dispatch(toggleTask(id));
+      render();
+    }
+
+    function handleEditTask(id) {
+      const state = store.getState();
+      const task = state.tasks.find(t => t.id === id);
+      const contentDiv = document.getElementById(`task-content-${id}`);
+      
+      const editHtml = `
+        <input 
+          type="text" 
+          id="edit-input-${id}" 
+          class="task-edit-input" 
+          value="${escapeHtml(task.description)}"
+          onkeypress="if(event.key === 'Enter') handleSaveEdit(${id})"
+        />
+        <div class="edit-controls">
+          <button class="save-btn" onclick="handleSaveEdit(${id})">Save</button>
+          <button class="cancel-btn" onclick="handleCancelEdit()">Cancel</button>
+        </div>
+      `;
+      
+      contentDiv.innerHTML = editHtml;
+      document.getElementById(`edit-input-${id}`).focus();
+    }
+
+    function handleSaveEdit(id) {
+      const newDescription = document.getElementById(`edit-input-${id}`).value.trim();
+      
+      if (newDescription === '') {
+        alert('Task description cannot be empty!');
+        return;
+      }
+
+      store.dispatch(editTask(id, newDescription));
+      render();
+    }
+
+    function handleCancelEdit() {
+      render();
+    }
+
+    function handleFilterChange(filter) {
+      store.dispatch(setFilter(filter));
+      render();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ============ RENDERING ============
+
+    function getFilteredTasks(tasks, filter) {
+      switch (filter) {
+        case 'done':
+          return tasks.filter(t => t.isDone);
+        case 'notDone':
+          return tasks.filter(t => !t.isDone);
+        default:
+          return tasks;
+      }
+    }
+
+    function render() {
+      const state = store.getState();
+      const filteredTasks = getFilteredTasks(state.tasks, state.filter);
+
+      document.getElementById('addTaskComponent').innerHTML = AddTaskComponent();
+      document.getElementById('filterComponent').innerHTML = FilterComponent(state.filter);
+      document.getElementById('listTaskComponent').innerHTML = ListTasksComponent(filteredTasks);
+      document.getElementById('statsComponent').innerHTML = StatsComponent(state.tasks);
+    }
+
+    // Subscribe to store changes
+    store.subscribe(render);
+
+    // Initial render
+    render();
+  </script>
+
+</body>
+</html>
